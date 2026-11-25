@@ -1,4 +1,4 @@
-:- module(financial_instruments, [financial_instruments_menu/0, show_financial_instruments/0, show_pillar_instruments/1, show_instrument_category/1, recommended_category/2, instrument_example/7, offer_personalized_instruments/0, show_personalized_instruments/0, active_pillar/3]).
+:- module(financial_instruments, [financial_instruments_menu/0, show_financial_instruments/0, show_pillar_instruments/1, show_instrument_category/1, recommended_category/2, category_description/3, instrument_example/7, offer_personalized_instruments/0, show_personalized_instruments/0, active_pillar/3]).
 
 /*
  Financial Expert System - modulo educativo strumenti finanziari

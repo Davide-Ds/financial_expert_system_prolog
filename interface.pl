@@ -213,16 +213,27 @@ print_profile(D) :-
     format('  Reazione alle perdite:   ~w~n',[D.psychological_risk]),
     terminal_ui:subsection('Obiettivi futuri'), print_goals(D.goals).
 
-% Commit only once: no obsolete facts remain when editing or starting over.
-commit_profile(D) :-
-    put_fact(age,D.age), put_fact(employment,D.employment),
-    put_fact(partner,D.partner),
-    put_fact(partner_employment,D.partner_employment),
-    put_fact(partner_salary,D.partner_salary),
-    put_fact(dependents,D.dependents),
-    put_fact(income,D.income), put_fact(expenses,D.expenses),
-    put_fact(savings,D.savings), put_fact(goals,D.goals),
-    put_fact(psychological_risk,D.psychological_risk).
+% Legacy terminal entry points share the wizard readers and their validation.
+ask_money(Label, Key) :-
+    (Key == savings -> Max = 100000000000 ; Max = 1000000000),
+    read_number(Label, money, 0, Max, Value),
+    number(Value), put_fact(Key, Value).
+
+ask_int(Label, Key, Min, Max) :-
+    read_number(Label, integer, Min, Max, Value),
+    integer(Value), put_fact(Key, Value).
+
+ask_choice(Label, Key, Choices) :-
+    terminal_ui:subsection(Label),
+    findall(A-Value, (member(N-Value, Choices), atom_number(A,N)), Pairs),
+    read_choice_back(Pairs, Chosen),
+    Chosen \== back, put_fact(Key, Chosen).
+
+ask_goal_years(Years) :-
+    read_number('Tra quanti anni (almeno 1):', integer, 1, 150, Years),
+    integer(Years).
+
+goals :- collect_goals(1, [], Goals), is_list(Goals), put_fact(goals, Goals).
 
 % =========================================================
 % REPORT / FOUR PILLARS

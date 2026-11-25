@@ -1,7 +1,7 @@
-:- module(inference_engine, [infer/0, reset_system/0, put_fact/2, get_fact/2, trace_step/4]).
+:- module(inference_engine, [infer/0, reset_system/0, commit_profile/1, put_fact/2, get_fact/2, trace_step/4]).
 :- use_module(knowledge_base).
-:- dynamic wm/2.
-:- dynamic trace_step/4.
+:- thread_local wm/2.
+:- thread_local trace_step/4.
 
 
 % =========================================================
@@ -10,6 +10,12 @@
 reset_system :- retractall(wm(_, _)), retractall(trace_step(_, _, _, _)).
 put_fact(Key, Value) :- assertz(wm(Key, Value)).
 get_fact(Key, Value) :- wm(Key, Value).
+
+% Both interfaces pass a complete, validated profile to the same entry point.
+commit_profile(D) :-
+    forall(member(Key, [age,employment,partner,partner_employment,partner_salary,
+                        dependents,income,expenses,savings,goals,psychological_risk]),
+           (get_dict(Key, D, Value), put_fact(Key, Value))).
 
 
 % =========================================================
@@ -136,8 +142,8 @@ emergency :- wm(financial_resilience, Resilience),
 % ---------------------------------------------------------
 % Total future goals
 % ---------------------------------------------------------
-goal_total(Total) :- wm(goals, Goals), goal_horizon_max(MaxYears),
-                     findall(Amount, (member(goal(_, _, Amount, Years), Goals), Years =< MaxYears), Amounts),
+goal_total(Total) :- wm(goals, Goals),
+                     findall(Amount, (member(goal(_, _, Amount, Years), Goals), goal_in_horizon(Years)), Amounts),
                      sum_list(Amounts, Total).
 
 
@@ -166,6 +172,7 @@ monthly_surplus_allocation :- wm(monthly_surplus, MonthlySurplus),
                               wm(allocations, allocation(A1, A2, A3, _A4)),
                               % Remaining amounts needed to reach each target
                               Gap1 is max(0, T1 - A1), Gap2 is max(0, T2 - A2), Gap3 is max(0, T3 - A3),
+                              assertz(wm(current_gaps, gaps(Gap1, Gap2, Gap3))),
                               % Allocate next month's available surplus
                               M1 is min(MonthlySurplus, Gap1), Remaining1 is MonthlySurplus - M1,
                               M2 is min(Remaining1, Gap2), Remaining2 is Remaining1 - M2,

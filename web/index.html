@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172D55">
+  <title>FinExpert — Intelligent Financial Planning</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/vendor/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/wizard.css">
+  <link rel="stylesheet" href="/report.css">
+  <script defer src="/vendor/lucide.min.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Vai al contenuto</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#home"><img src="/mark.svg" alt="" width="42" height="42"><span>FinExpert<small>Intelligent Financial Planning</small></span></a>
+    <button class="close-menu" type="button" aria-label="Chiudi menu"><i data-lucide="panel-left-close"></i></button>
+    <nav id="nav" aria-label="Navigazione principale"></nav>
+
+  </aside>
+  <button class="scrim" type="button" tabindex="-1" aria-label="Chiudi menu" hidden></button>
+  <div class="workspace"><header class="topbar"><div><button id="menu" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Apri menu"><i data-lucide="menu"></i></button><span>FinExpert</span><span aria-hidden="true">/</span><b id="crumb">Home</b></div><span class="local"><i data-lucide="laptop"></i> Sessione locale</span></header>
+  <main id="content" tabindex="-1"><noscript>Abilita JavaScript nel browser per utilizzare FinExpert.</noscript></main>
+  <div id="announcement" class="sr-only" role="status"></div>
+  </div>
+</div>
+<template id="home-template">
+  <section class="hero">
+    <div class="hero-text"><h1>Costruisci il tuo<br> futuro finanziario</h1>
+    <p>Un sistema esperto basato su regole per organizzare il patrimonio secondo il modello dei quattro pilastri.</p>
+    <button class="primary" data-go="wizard">Inizia una nuova analisi</button></div>
+    <img class="hero-art" src="/pillars.svg" alt="" width="330" height="255">
+  </section>
+  <section class="home-block"><h2>Come funziona</h2>
+    <ol class="steps-list">
+      <li><i data-lucide="contact-round"></i><div><h3>Descrivi il tuo profilo</h3><p>Inserisci entrate, spese, risparmi e obiettivi.</p></div></li>
+      <li><i data-lucide="workflow"></i><div><h3>Il motore Prolog analizza i dati</h3><p>Le regole determinano priorità e importi.</p></div></li>
+      <li><i data-lucide="chart-no-axes-column-increasing"></i><div><h3>Consulta il piano e le spiegazioni</h3><p>Esplora ogni risultato e la sua origine.</p></div></li>
+    </ol>
+  </section>
+  <section class="home-block"><h2>I quattro pilastri</h2><div class="home-pillars"></div></section>
+  <p class="educational"><i data-lucide="info"></i>FinExpert è un progetto educativo e non costituisce consulenza finanziaria personalizzata.</p>
+</template>
+</body></html>

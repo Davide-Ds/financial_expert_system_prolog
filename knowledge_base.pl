@@ -1,6 +1,7 @@
 :- module(knowledge_base, [employment_score/2, partner_score/3, psych_score/2, age_score/2,
                            emergency_months/2, resilience_weights/6, combined_weights/2, 
-                           goal_horizon_max/1]).
+                           goal_horizon_max/1, goal_in_horizon/1,
+                           age_bands/1, emergency_bands/1]).
 
 % =========================================================
 % KNOWLEDGE BASE
@@ -23,17 +24,17 @@ psych_score(worried_wait, 0.5).
 psych_score(calm_wait,    1.0).
 
 % Age heuristic
-age_score(Age, 0.85) :- Age < 30, !.
-age_score(Age, 0.70) :- Age < 45, !.
-age_score(Age, 0.55) :- Age < 60, !.
-age_score(_,   0.40).
+age_bands([30-0.85, 45-0.70, 60-0.55, otherwise-0.40]).
+age_score(Age, Score) :- age_bands(Bands), band_value(Bands, Age, Score).
 
 % Emergency fund according to financial resilience
-emergency_months(R, 12) :- R < 0.30, !.
-emergency_months(R,  9) :- R < 0.50, !.
-emergency_months(R,  6) :- R < 0.70, !.
-emergency_months(R,  4) :- R < 0.85, !.
-emergency_months(_,  3).
+emergency_bands([0.30-12, 0.50-9, 0.70-6, 0.85-4, otherwise-3]).
+emergency_months(R, Months) :- emergency_bands(Bands), band_value(Bands, R, Months).
+
+% Ordered, exclusive upper bounds; the final row covers every remaining value.
+band_value([Limit-Value|Rest], Input, Result) :-
+    ( (Limit == otherwise ; Input < Limit) -> Result = Value
+    ; band_value(Rest, Input, Result) ).
 
 % Weights used for financial resilience
 % Employment, Partner, Savings, Expenses, Family, Age
@@ -44,3 +45,4 @@ combined_weights(0.55, 0.45).
 
 % Pillar 3 only contains goals up to 10 years
 goal_horizon_max(10).
+goal_in_horizon(Years) :- goal_horizon_max(Max), Years =< Max.

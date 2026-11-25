@@ -1,4 +1,5 @@
-:- module(explanation, [explanation_menu/0]).
+:- encoding(utf8).
+:- module(explanation, [explanation_menu/0, why_reason/2, pillar_guide/5, allocation_reason/2]).
 :- use_module(inference_engine).
 :- use_module(knowledge_base).
 
@@ -49,18 +50,22 @@ why(11) :- why("psychological_risk").
 
 
 % ---------------- TEXT CHOICES ----------------
-why("age") :- writeln('Age provides weak contextual information for financial resilience.').
-why("employment") :- writeln('Employment stability affects resilience to income shocks.').
-why("partner") :- writeln('Determines whether partner employment can provide contextual support.').
-why("partner_employment") :- writeln('Partner employment stability affects contextual financial support.').
-why("partner_salary") :- writeln('Partner salary represents household support; it is NOT added to personal income.').
-why("dependents") :- writeln('Dependents represent recurring family obligations.').
-why("income") :- writeln('Income is needed for surplus and expense-resilience calculations.').
-why("expenses") :- writeln('Expenses define liquidity and emergency targets and are subtracted from income.').
-why("savings") :- writeln('Savings determine the current available allocation and savings coverage.').
-why("goals") :- writeln('Future goals determine the Pillar 3 recommended target.').
-why("psychological_risk") :- writeln('Psychological risk estimates tolerance for investment losses.').
+why(Key) :- string(Key), atom_string(Field, Key), why_reason(Field, Text), !, writeln(Text).
 why(_) :- writeln('Invalid WHY choice.'), why_menu.
+
+why_reason(age, "L’età contribuisce con un peso limitato alla resilienza finanziaria.").
+why_reason(employment, "La stabilità del lavoro incide sulla capacità di assorbire una perdita di reddito.").
+why_reason(partner, "La presenza di un partner permette di considerare un sostegno lavorativo aggiuntivo.").
+why_reason(partner_employment, "La situazione lavorativa del partner determina il punteggio di sostegno familiare.").
+why_reason(partner_salary, "Lo stipendio del partner descrive il contesto familiare. Il surplus usa soltanto le entrate personali.").
+why_reason(dependents, "Le persone a carico comportano impegni ricorrenti e incidono sulla componente familiare.").
+why_reason(income, "Le entrate personali servono a calcolare il surplus disponibile e l’incidenza delle spese.").
+why_reason(expenses, "Le spese essenziali determinano il target di liquidità, la riserva di emergenza e il surplus.").
+why_reason(savings, "Il patrimonio determina gli importi disponibili per i pilastri e la copertura delle spese.").
+why_reason(goals, Text) :-
+    goal_horizon_max(Max),
+    format(string(Text), "Gli obiettivi entro ~d anni contribuiscono al target delle spese programmate.", [Max]).
+why_reason(psychological_risk, "La reazione alle perdite contribuisce all’indice di rischio descrittivo.").
 
 
 % =========================================================
@@ -115,35 +120,28 @@ explain_pillars_intro :- nl,
                          writeln('and when you may need it. The first pillars protect your'),
                          writeln('financial stability; the last one supports long-term growth.').
 
-% ---------------- PILLAR 1 ----------------
-explain_pillar_1 :- nl, writeln('1. DAILY LIQUIDITY'),
-                    writeln('This is the money for rent, groceries, bills and everyday'),
-                    writeln('payments. Keep it readily available, usually in a current'),
-                    writeln('account. Cover these essential needs before taking investment'),
-                    writeln('risk with the remaining savings.').
+% Shared editorial content for the terminal guide and the web API.
+pillar_guide(1, "Liquidità", "Denaro subito disponibile per affitto, bollette e spese quotidiane.",
+             "Ha la prima priorità e copre fino a un mese di spese essenziali.",
+             "Evita di esporre a oscillazioni o vincoli le somme necessarie per i pagamenti imminenti.").
+pillar_guide(2, "Fondo emergenza", "Riserva per affrontare imprevisti e interruzioni del reddito.",
+             "Dopo la liquidità, si accantona una riserva pari alle spese essenziali per i mesi stabiliti dalla resilienza.",
+             "Accesso rapido e rischio contenuto aiutano a evitare vendite forzate degli investimenti.").
+pillar_guide(3, "Obbligazioni per obiettivi", "Risparmi destinati a spese programmate con una scadenza definita.",
+             Funding, "Durata e rischio dell’emittente devono essere coerenti con la scadenza dell’obiettivo.") :-
+    goal_horizon_max(Max),
+    format(string(Funding), "Dopo il fondo emergenza, si finanziano gli obiettivi da 1 a ~d anni fino al loro importo complessivo.", [Max]).
+pillar_guide(4, "Azionario di lungo periodo", "Capitale destinato alla crescita su un orizzonte superiore a 10 anni.",
+             "Riceve il residuo dopo i primi tre pilastri. Il modello non definisce un target per questa quota.",
+             "Anche gli investimenti diversificati possono subire perdite consistenti e prolungate.").
 
-% ---------------- PILLAR 2 ----------------
-explain_pillar_2 :- nl, writeln('2. EMERGENCY FUND'),
-                    writeln('This is a safety reserve for unexpected expenses or a loss'),
-                    writeln('of income. Its target depends on your essential expenses and'),
-                    writeln('financial resilience. It should be accessible and low-risk,'),
-                    writeln('for example in suitable deposits or monetary instruments.'),
-                    writeln('It helps avoid selling long-term investments at a bad time.').
-
-% ---------------- PILLAR 3 ----------------
-explain_pillar_3 :- nl, writeln('3. PLANNED EXPENSES (1-10 YEARS)'),
-                    writeln('This pillar covers known future goals, such as buying a car'),
-                    writeln('or paying for education. Set aside the amount needed for each'),
-                    writeln('goal, matching its deadline with suitable low-risk instruments'),
-                    writeln('such as bonds with an appropriate maturity and issuer risk.'),
-                    writeln('The main objective is to have the money when it is needed.').
-
-% ---------------- PILLAR 4 ----------------
-explain_pillar_4 :- nl, writeln('4. LONG-TERM INVESTMENTS (OVER 10 YEARS)'),
-                    writeln('This pillar aims to grow wealth over a long period.'),
-                    writeln('Diversified equity ETFs are one possible choice, but prices'),
-                    writeln('can fall substantially and losses are possible. Only money'),
-                    writeln('not needed for earlier pillars should be considered here.').
+print_pillar(N) :-
+    pillar_guide(N, Name, Description, Funding, Risk),
+    format('~n~d. ~s~n~s~n~s~n~s~n', [N,Name,Description,Funding,Risk]).
+explain_pillar_1 :- print_pillar(1).
+explain_pillar_2 :- print_pillar(2).
+explain_pillar_3 :- print_pillar(3).
+explain_pillar_4 :- print_pillar(4).
 
 % ---------------- ALLOCATION ORDER ----------------
 explain_pillars_order :- nl, writeln('WHY DOES THE ORDER MATTER?'),
@@ -302,19 +300,30 @@ explain_allocation_results :-
     explain_monthly_allocation.
 
 explain_pillar_gap(Number, Target, Allocated) :-
-    Gap is max(0, Target - Allocated),
-    ( Gap > 0
-    -> format('Pillar ~w is below target by ~2f EUR. Savings are assigned~n', [Number,Gap]),
-       writeln('to earlier pillars first, so this gap has priority over'),
-       writeln('allocations to later pillars.')
-    ; format('Pillar ~w has reached its calculated target.~n', [Number]) ).
+    target_reason(Number, Target, Allocated, Text), writeln(Text).
 
-explain_pillar_4_reason(Amount) :-
-    ( Amount > 0
-    -> format('Pillar 4 receives ~2f EUR because this amount remains~n', [Amount]),
-       writeln('after covering the first three pillar targets.')
-    ; writeln('Pillar 4 receives no current savings because none remain'),
-      writeln('after allocation to the earlier priorities.') ).
+explain_pillar_4_reason(Amount) :- residual_reason(Amount, Text), writeln(Text).
+
+% Read the actual allocation stored by the engine (the same value as in its trace).
+allocation_reason(Number, Text) :-
+    get_fact(allocations, allocation(A1,A2,A3,A4)),
+    ( Number == 4 -> residual_reason(A4, Text)
+    ; get_fact(targets, targets(T1,T2,T3)),
+      nth1(Number, [T1,T2,T3], Target), nth1(Number, [A1,A2,A3], Allocated),
+      target_reason(Number, Target, Allocated, Text) ).
+
+target_reason(Number, Target, Allocated, Text) :-
+    Gap is max(0, Target - Allocated),
+    ( Target =:= 0 ->
+        format(string(Text), "Il target del pilastro ~d è nullo per questo profilo. L’importo assegnato è 0 €.", [Number])
+    ; Gap > 0 ->
+        format(string(Text), "Seguendo le priorità, il pilastro ~d riceve ~2f € su un target di ~2f €. Restano da coprire ~2f €.", [Number,Allocated,Target,Gap])
+    ; format(string(Text), "Il pilastro ~d riceve ~2f € e raggiunge il target. Le risorse ulteriori passano ai pilastri successivi.", [Number,Allocated]) ).
+
+residual_reason(Amount, Text) :-
+    ( Amount > 0 ->
+        format(string(Text), "Coperti i primi tre target, il capitale residuo di ~2f € è disponibile per il lungo periodo.", [Amount])
+    ; Text = "L’allocazione ai pilastri precedenti esaurisce le risorse disponibili. Al lungo periodo sono assegnati 0 €." ).
 
 % ---------------- NEXT MONTH ALLOCATION ----------------
 explain_monthly_allocation :-
