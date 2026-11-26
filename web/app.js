@@ -45,25 +45,18 @@ function navigate(page, detail) {
 }
 const compact = matchMedia("(max-width: 850px)");
 const sidebar = document.querySelector("#sidebar");
-const shade = document.querySelector(".scrim");
 function toggleMenu(open) {
   sidebar.hidden = !open;
   document.querySelector(".shell").classList.toggle("menu-open", open);
-  shade.hidden = !(open && compact.matches);
-  document.querySelector(".workspace").inert = !shade.hidden;
   menuButton.setAttribute("aria-label", open ? "Chiudi menu" : "Apri menu");
   menuButton.setAttribute("aria-expanded", String(open));
 }
-function closeMenu() {
-  toggleMenu(false);
-  menuButton.focus({preventScroll:true});
-}
-sidebar.querySelector(".close-menu").onclick = closeMenu;
-shade.onclick = closeMenu;
-menuButton.onclick = () => {
+menuButton.onclick = () => toggleMenu(sidebar.hidden);
+document.addEventListener("click", event => {
+  const control = "button, a[href], input, select, textarea, label, summary, [contenteditable], [role=button], [role=link]";
+  if (event.defaultPrevented || event.target.closest(control) || !window.getSelection()?.isCollapsed) return;
   toggleMenu(sidebar.hidden);
-  if (!sidebar.hidden && compact.matches) sidebar.querySelector(".close-menu").focus();
-};
+});
 compact.addEventListener("change", () => toggleMenu(!compact.matches));
 toggleMenu(!compact.matches);
 document.addEventListener("keydown", event => {
